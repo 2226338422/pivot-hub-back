@@ -35,6 +35,15 @@ public class UserProfileServiceImpl implements UserProfileService {
     private MailCodeService mailCodeService;
 
     @Override
+    public boolean existsEnabledUserByEmail(String email) {
+        if (!StringUtils.hasText(email)) {
+            return false;
+        }
+        SysUser user = mapper.selectByEmail(email);
+        return user != null && Integer.valueOf(1).equals(user.getStatus());
+    }
+
+    @Override
     public List<UserProvinceVo> listUserProvinces() {
         return mapper.selectUserProvinces();
     }

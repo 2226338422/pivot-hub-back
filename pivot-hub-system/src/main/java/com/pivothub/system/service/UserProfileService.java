@@ -7,6 +7,9 @@ import com.pivothub.pojo.vo.system.UserProvinceVo;
 import java.util.List;
 
 public interface UserProfileService {
+    /** 判断邮箱是否对应启用的系统账号。 */
+    boolean existsEnabledUserByEmail(String email);
+
     SysUser getUser(String userId);
 
     UserInfoVo getUserInfo(String userId);
