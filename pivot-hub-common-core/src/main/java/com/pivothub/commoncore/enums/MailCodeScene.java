@@ -7,7 +7,8 @@ public enum MailCodeScene implements ValueEnum<String> {
     LOGIN("login", "登录"),
     REGISTER("register", "注册"),
     RESET("reset", "重置密码"),
-    REBIND("rebind", "重新绑定邮箱");
+    REBIND("rebind", "重新绑定邮箱"),
+    YM_LOGIN("ym_login", "ym 登录");
 
     private final String value;
     private final String name;

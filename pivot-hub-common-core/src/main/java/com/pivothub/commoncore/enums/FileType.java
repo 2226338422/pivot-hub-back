@@ -6,7 +6,8 @@ import java.util.Arrays;
 public enum FileType implements ValueEnum<String>, ValueTwoEnum<String> {
     AVATAR("avatar", "用户头像", "Avatar"),
     DEFAULT_AVATAR("default_avatar", "默认头像", "Avatar"),
-    ANNOUNCEMENT_FILE("announcement_file", "公告附件", "Announcement");
+    ANNOUNCEMENT_FILE("announcement_file", "公告附件", "Announcement"),
+    YM_DATABASE("ym_database", "ym 数据备份", "Ym");
 
     private final String value;
     private final String name;

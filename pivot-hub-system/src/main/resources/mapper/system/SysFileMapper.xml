@@ -40,6 +40,26 @@
          #{createUserId}, #{updateUserId})
     </insert>
 
+    <update id="updateByUuid" parameterType="com.pivothub.pojo.po.system.SysFile">
+        UPDATE sys_file
+        SET file_size = #{fileSize},
+            update_time = CURRENT_TIMESTAMP
+        <if test="uploaderId != null">
+            , file_name = #{fileName}
+            , file_path = #{filePath}
+            , file_type = #{fileType}
+            , extension = #{extension}
+            , module = #{module}
+            , type = #{type}
+            , acl = #{acl}
+            , uploader_id = #{uploaderId}
+            , uploader_name = #{uploaderName}
+            , status = #{status}
+            , update_user_id = #{updateUserId}
+        </if>
+        WHERE uuid = #{uuid}
+    </update>
+
     <select id="selectByUuids" resultMap="SysFileResultMap">
         SELECT <include refid="fileColumns"/>
         FROM sys_file

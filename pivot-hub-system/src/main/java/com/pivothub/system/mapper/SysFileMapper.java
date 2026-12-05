@@ -12,6 +12,8 @@ public interface SysFileMapper {
 
     int insert(SysFile file);
 
+    int updateByUuid(SysFile file);
+
     /** 按主键批量查询。 */
     List<SysFile> selectByUuids(@Param("uuids") List<String> uuids);
 

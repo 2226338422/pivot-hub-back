@@ -19,4 +19,7 @@ public class AuthConfig {
     private String jwtRefreshSecret;
     private String jwtAccessSecret;
     private String jwtIdSecret;
+    private String ymJwtSecret;
+    private Long ymJwtTtl;
+
 }

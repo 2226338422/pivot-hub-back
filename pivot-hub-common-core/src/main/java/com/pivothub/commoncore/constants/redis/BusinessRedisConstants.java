@@ -19,4 +19,17 @@ public class BusinessRedisConstants {
     public static final String MAP_TYPHOON_LOCK_SUFFIX = ":rlock";
     public static final String MAP_TYPHOON_BACKOFF_SUFFIX = ":backoff";
     public static final String MAP_TYPHOON_FORECAST_LOCK_KEY = KEY_BUSINESS_UNITE_PREFIX + "map:typhoon:forecast:run";
+
+    /** ym 邮箱验证码 key 前缀，后接规范化邮箱。 */
+    public static final String YM_MAIL_CODE_KEY_PREFIX = KEY_BUSINESS_UNITE_PREFIX + "ym:mail:code:";
+    /** ym 验证码发送限流 key 前缀，后接规范化邮箱。 */
+    public static final String YM_MAIL_RATE_LIMIT_KEY_PREFIX = KEY_BUSINESS_UNITE_PREFIX + "ym:mail:rate:";
+    /** ym 验证码错误次数 key 前缀，后接规范化邮箱。 */
+    public static final String YM_LOGIN_FAILURE_KEY_PREFIX = KEY_BUSINESS_UNITE_PREFIX + "ym:login:failure:";
+    /** ym 验证码有效期，单位：分钟。 */
+    public static final Long YM_MAIL_CODE_TTL_MINUTES = 5L;
+    /** ym 验证码发送间隔，单位：秒。 */
+    public static final Long YM_MAIL_RATE_TTL_SECONDS = 60L;
+    /** ym 验证码最大错误次数。 */
+    public static final Long YM_LOGIN_FAILURE_LIMIT = 5L;
 }

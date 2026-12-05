@@ -7,4 +7,7 @@ package com.pivothub.commoncore.constants.oss;
  */
 public class OssConstants {
     public static final String AVATAR_CATALOG = "Avatar";
+    public static final String YM_DATABASE_CATALOG = "ym";
+    // ym 暂定文件名
+    public static final String YM_DATABASE_FILE_NAME = "Custom.db";
 }

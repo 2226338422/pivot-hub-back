@@ -40,6 +40,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             "/system/auth/mail/**",
             "/system/mail/**",
             "/system/wxpusher/callback",
+            "/business/ym/**",
             "/doc.html",
             "/webjars/**",
             "/v3/api-docs/**",
