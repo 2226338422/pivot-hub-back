@@ -103,6 +103,11 @@ public class SystemAuthServiceImpl implements SystemAuthService {
         return toVo(pair, clientType);
     }
 
+    @Override
+    public void logout(String userId, ClientType clientType) {
+        authSessionService.revokeSession(userId, clientType);
+    }
+
     private SysUser registerByEmail(String email) {
         SysUser user = new SysUser();
         user.setUuid(IdWorker.getIdStr());

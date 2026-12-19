@@ -57,6 +57,12 @@ public class AuthSessionServiceImpl implements AuthSessionService {
     }
 
     @Override
+    public void revokeSession(String userId, ClientType clientType) {
+        String key = SystemRedisConstants.AUTH_SESSION_KEY_PREFIX + clientType.getName() + ":" + userId;
+        redisTemplate.delete(key);
+    }
+
+    @Override
     public boolean verifyRefresh(String userId, ClientType clientType, String refreshToken) {
         Object current = redisTemplate.opsForHash().get(SystemRedisConstants.AUTH_SESSION_KEY_PREFIX + clientType.getName() + ":" + userId, REFRESH_HASH);
         return current != null && TokenHashUtil.sha256(refreshToken).equals(current.toString());

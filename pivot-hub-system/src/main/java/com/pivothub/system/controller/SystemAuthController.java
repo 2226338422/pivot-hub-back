@@ -1,13 +1,13 @@
 package com.pivothub.system.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
-
 import com.pivothub.common.result.Result;
+import com.pivothub.common.util.TLUtil;
 import com.pivothub.pojo.dto.system.EmailLoginDto;
 import com.pivothub.pojo.dto.system.TokenDto;
 import com.pivothub.pojo.vo.TokenVo;
 import com.pivothub.system.service.SystemAuthService;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,5 +28,11 @@ public class SystemAuthController {
     @PostMapping("/refresh")
     public Result<TokenVo> refresh(@Validated(TokenDto.Refresh.class) @RequestBody TokenDto dto) {
         return Result.success(authService.refresh(dto));
+    }
+
+    @PostMapping("/logout")
+    public Result<Object> logout() {
+        authService.logout(TLUtil.get(TLUtil.USER_ID), TLUtil.get(TLUtil.CLIENT_TYPE));
+        return Result.success();
     }
 }

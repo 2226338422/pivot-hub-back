@@ -16,7 +16,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/system/**")
-                .excludePathPatterns("/system/auth/**", "/system/feign/**", "/system/wxpusher/callback",
+                .excludePathPatterns("/system/auth/login/email", "/system/auth/refresh", "/system/auth/mail/code",
+                        "/system/feign/**", "/system/wxpusher/callback",
                         "/v3/api-docs/**", "/swagger-ui/**");
     }
 }

@@ -9,6 +9,8 @@ public interface AuthSessionService {
 
     boolean verifyAccess(String userId, ClientType clientType, String accessToken);
 
+    void revokeSession(String userId, ClientType clientType);
+
     boolean verifyRefresh(String userId, ClientType clientType, String refreshToken);
 
     boolean rotateRefresh(String userId, ClientType clientType, String oldRefreshToken,
