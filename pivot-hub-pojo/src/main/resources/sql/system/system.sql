@@ -90,6 +90,8 @@ CREATE TABLE IF NOT EXISTS sys_menu (
     module_id      VARCHAR(32)  NULL COMMENT '模块uuid',
     web_url        VARCHAR(256) NULL COMMENT 'Web端路由路径',
     app_url        VARCHAR(256) NULL COMMENT 'App端路由路径',
+    wxapp_url      VARCHAR(256) NULL COMMENT '微信小程序路由路径',
+    wxapp_icon     VARCHAR(128) NULL COMMENT '微信小程序图标键',
     icon           VARCHAR(128) NULL COMMENT '图标',
     sort           INT          NOT NULL DEFAULT 0 COMMENT '排序',
     status         TINYINT      NOT NULL DEFAULT 1 COMMENT '状态 0-禁用 1-正常',

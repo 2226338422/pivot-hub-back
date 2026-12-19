@@ -23,8 +23,12 @@ public class UserMenuVo {
     private String webUrl;
     @Schema(description = "App端路由路径")
     private String appUrl;
+    @Schema(description = "小程序端路由路径")
+    private String wxappUrl;
     @Schema(description = "菜单图标")
     private String icon;
+    @Schema(description = "小程序端图标标识")
+    private String wxappIcon;
     @Schema(description = "菜单排序，数值越小越靠前")
     private Integer sort;
     @Schema(description = "有权访问的子菜单")

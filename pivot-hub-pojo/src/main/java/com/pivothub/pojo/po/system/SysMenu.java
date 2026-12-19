@@ -35,8 +35,14 @@ public class SysMenu extends BasePo {
     /** App端路由路径 */
     private String appUrl;
 
+    /** 小程序端路由路径 */
+    private String wxappUrl;
+
     /** 图标 */
     private String icon;
+
+    /** 小程序端图标标识 */
+    private String wxappIcon;
 
     /** 排序 */
     private Integer sort;

@@ -11,14 +11,16 @@
         <result column="module_id" property="moduleId"/>
         <result column="web_url" property="webUrl"/>
         <result column="app_url" property="appUrl"/>
+        <result column="wxapp_url" property="wxappUrl"/>
         <result column="icon" property="icon"/>
+        <result column="wxapp_icon" property="wxappIcon"/>
         <result column="sort" property="sort"/>
         <result column="status" property="status"/>
     </resultMap>
 
     <select id="selectUserMenus" resultMap="SysMenuResultMap">
         SELECT DISTINCT m.uuid, m.code, m.menu_name, m.parent_id, m.module_id,
-                        m.web_url, m.app_url, m.icon, m.sort, m.status
+                        m.web_url, m.app_url, m.wxapp_url, m.icon, m.wxapp_icon, m.sort, m.status
         FROM sys_user u
         INNER JOIN sys_permission p ON p.status = 1 AND (
             (p.person_type = 2 AND p.user_id = u.uuid)
@@ -33,11 +35,13 @@
         ORDER BY m.sort ASC, m.uuid ASC
     </select>
     <select id="selectAllMenus" resultMap="SysMenuResultMap">
-        SELECT uuid, code, menu_name, parent_id, module_id, web_url, app_url, icon, sort, status
+        SELECT uuid, code, menu_name, parent_id, module_id,
+               web_url, app_url, wxapp_url, icon, wxapp_icon, sort, status
         FROM sys_menu ORDER BY sort ASC, uuid ASC
     </select>
     <select id="selectAllMenusForUpdate" resultMap="SysMenuResultMap">
-        SELECT uuid, code, menu_name, parent_id, module_id, web_url, app_url, icon, sort, status
+        SELECT uuid, code, menu_name, parent_id, module_id,
+               web_url, app_url, wxapp_url, icon, wxapp_icon, sort, status
         FROM sys_menu ORDER BY sort ASC, uuid ASC FOR UPDATE
     </select>
     <select id="countUserMenuAccess" resultType="int">
