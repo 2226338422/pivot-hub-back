@@ -24,6 +24,6 @@ public class TokenVo {
     @Schema(description = "刷新令牌有效期（秒）")
     private Long refreshExpiresIn;
 
-    @Schema(description = "客户端类型：1-Web，2-App")
+    @Schema(description = "客户端类型：1-Web，2-App，3-小程序")
     private Integer clientType;
 }

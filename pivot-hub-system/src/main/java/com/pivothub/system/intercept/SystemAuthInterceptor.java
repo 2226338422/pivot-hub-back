@@ -29,6 +29,7 @@ public class SystemAuthInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         TLUtil.remove(TLUtil.USER_ID);
+        TLUtil.remove(TLUtil.CLIENT_TYPE);
         String token = AuthHeaderUtil.extractBearerToken(request.getHeader(HttpHeaders.AUTHORIZATION));
         if (token == null) {
             throw new AuthException("请先登录");
@@ -51,6 +52,7 @@ public class SystemAuthInterceptor implements HandlerInterceptor {
             throw new AuthException("身份认证失败");
         }
         TLUtil.set(TLUtil.USER_ID, tokenUserId);
+        TLUtil.set(TLUtil.CLIENT_TYPE, tokenClientType);
         return true;
     }
 
@@ -58,5 +60,6 @@ public class SystemAuthInterceptor implements HandlerInterceptor {
     public void postHandle(HttpServletRequest request, HttpServletResponse response,
                            Object handler, ModelAndView modelAndView) {
         TLUtil.remove(TLUtil.USER_ID);
+        TLUtil.remove(TLUtil.CLIENT_TYPE);
     }
 }

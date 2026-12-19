@@ -5,7 +5,8 @@ import java.util.Arrays;
 /** 登录客户端类型。 */
 public enum ClientType implements ValueEnum<Integer> {
     WEB(1, "web"),
-    APP(2, "app");
+    APP(2, "app"),
+    WXAPP(3, "wxapp");
 
     private final Integer value;
     private final String name;

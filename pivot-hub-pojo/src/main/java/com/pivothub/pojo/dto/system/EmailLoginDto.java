@@ -19,9 +19,9 @@ public class EmailLoginDto {
     @Pattern(regexp = "^\\d{6}$", message = "验证码必须为6位数字")
     private String code;
 
-    @Schema(description = "客户端类型：1-Web，2-App")
+    @Schema(description = "客户端类型：1-Web，2-App，3-小程序")
     @NotNull(message = "客户端类型不能为空")
-    @Min(value = 1, message = "客户端类型只能为1或2")
-    @Max(value = 2, message = "客户端类型只能为1或2")
+    @Min(value = 1, message = "客户端类型只能为1、2或3")
+    @Max(value = 3, message = "客户端类型只能为1、2或3")
     private Integer clientType;
 }

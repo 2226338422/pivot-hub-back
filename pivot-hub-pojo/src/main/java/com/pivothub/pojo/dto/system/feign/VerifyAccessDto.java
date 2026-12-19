@@ -14,10 +14,10 @@ public class VerifyAccessDto {
     @NotBlank(message = "用户唯一标识不能为空")
     private String userId;
 
-    @Schema(description = "客户端类型：1-Web，2-App")
+    @Schema(description = "客户端类型：1-Web，2-App，3-小程序")
     @NotNull(message = "客户端类型不能为空")
-    @Min(value = 1, message = "客户端类型只能为1或2")
-    @Max(value = 2, message = "客户端类型只能为1或2")
+    @Min(value = 1, message = "客户端类型只能为1、2或3")
+    @Max(value = 3, message = "客户端类型只能为1、2或3")
     private Integer clientType;
 
     @Schema(description = "调用方已验证签名、有效期及用途的访问令牌，不含Bearer前缀")
