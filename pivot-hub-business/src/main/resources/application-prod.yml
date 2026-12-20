@@ -2,11 +2,14 @@ spring:
   cloud:
     nacos:
       config:
-        server-addr: localhost:8848
-        password: nacos
+        server-addr: ${NACOS_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
       discovery:
-        server-addr: localhost:8848
-        password: nacos
+        server-addr: ${NACOS_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:nacos}
+        ip: ${NACOS_IP:}
   config:
     import:
       - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml
