@@ -175,3 +175,22 @@ CREATE TABLE IF NOT EXISTS map_point (
   KEY idx_map_point_theme_category(theme_id,category_id,status),
   KEY idx_map_point_amap_poi(theme_id,amap_poi_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='主题地点及文字笔记';
+
+CREATE TABLE IF NOT EXISTS biz_todo (
+    uuid VARCHAR(32) NOT NULL PRIMARY KEY,
+    user_id VARCHAR(32) NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    remark VARCHAR(1000),
+    status TINYINT NOT NULL DEFAULT 0 COMMENT '0待完成 1已完成 2已截止 3已取消 4已删除',
+    deadline DATETIME NOT NULL,
+    auto_close TINYINT NOT NULL DEFAULT 0,
+    remind_enabled TINYINT NOT NULL DEFAULT 0,
+    remind_time DATETIME,
+    reminded TINYINT NOT NULL DEFAULT 0 COMMENT '是否已触发，不代表送达',
+    completed_time DATETIME,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_todo_user (user_id, status, deadline),
+    INDEX idx_todo_remind (status, remind_enabled, reminded, remind_time),
+    INDEX idx_todo_close (status, auto_close, deadline)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='个人待办清单';
