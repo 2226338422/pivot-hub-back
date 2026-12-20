@@ -5,6 +5,7 @@ import java.util.Arrays;
 /** 可订阅的业务消息类型。 */
 public enum NotifyMessageType implements ValueEnum<String> {
     ANNOUNCEMENT("public_push", "公告推送"),
+    TODO_REMINDER("todo_reminder", "待办提醒"),
     TYPHOON("typhoon_forecast", "台风预测");
 
     private final String value;

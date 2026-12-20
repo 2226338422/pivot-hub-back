@@ -32,4 +32,9 @@ public class BusinessRedisConstants {
     public static final Long YM_MAIL_RATE_TTL_SECONDS = 60L;
     /** ym 验证码最大错误次数。 */
     public static final Long YM_LOGIN_FAILURE_LIMIT = 5L;
+
+    /** 待办提醒定时任务的分布式锁 key。 */
+    public static final String TODO_REMINDER_LOCK_KEY = KEY_BUSINESS_UNITE_PREFIX + "todo:reminder:run";
+    /** 待办自动截止定时任务的分布式锁 key。 */
+    public static final String TODO_AUTO_CLOSE_LOCK_KEY = KEY_BUSINESS_UNITE_PREFIX + "todo:auto-close:run";
 }
