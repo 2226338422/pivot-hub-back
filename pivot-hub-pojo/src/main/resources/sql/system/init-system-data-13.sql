@@ -1,0 +1,1 @@
+ALTER TABLE sys_notify_setting DROP INDEX uk_sys_notify_setting_default_channel;
