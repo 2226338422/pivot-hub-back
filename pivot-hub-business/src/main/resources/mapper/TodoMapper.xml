@@ -2,6 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.pivothub.business.life.todo.mapper.TodoMapper">
     <sql id="fields">
+        repeat_uuid AS repeatUuid,
         uuid, user_id AS userId, title, remark, deadline, auto_close AS autoClose,
         remind_enabled AS remindEnabled, remind_time AS remindTime, reminded, completed_time AS completedTime
     </sql>
@@ -9,24 +10,41 @@
         SELECT <include refid="fields"/>,
                status,
                (status = 0 AND auto_close = 0 AND deadline &lt;= NOW()) AS overdue
-        FROM biz_todo WHERE user_id = #{owner} AND status != 4
+        FROM biz_todo WHERE user_id = #{userId} AND status != 4
     </sql>
-    <select id="selectTodoPage" resultType="com.pivothub.pojo.vo.business.life.todo.TodoVo">
-        SELECT t.* FROM (
+    <sql id="filtered">
+        FROM (
             <include refid="visible"/>
             <if test="q.title != null and q.title != ''">AND LOCATE(#{q.title}, title) > 0</if>
             <if test="q.deadlineStart != null">AND deadline >= #{q.deadlineStart}</if>
             <if test="q.deadlineEnd != null">AND deadline &lt; #{q.deadlineEnd}</if>
+            <if test="q.onlyLatestRepeat">
+                AND (repeat_uuid IS NULL OR deadline >= NOW())
+            </if>
         ) t
         <where>
             <if test="q.status != null">AND t.status = #{q.status}</if>
             <if test="q.overdue != null">AND t.overdue = #{q.overdue}</if>
         </where>
+    </sql>
+    <select id="selectTodoPage" resultType="com.pivothub.pojo.vo.business.life.todo.TodoVo">
+        <choose>
+            <when test="q.onlyLatestRepeat">
+                SELECT ranked.* FROM (
+                    SELECT t.*, ROW_NUMBER() OVER (PARTITION BY t.repeatUuid ORDER BY t.deadline, t.uuid) AS periodRank
+                    <include refid="filtered"/>
+                ) ranked
+                WHERE ranked.repeatUuid IS NULL OR ranked.periodRank = 1
+            </when>
+            <otherwise>
+                SELECT t.* <include refid="filtered"/>
+            </otherwise>
+        </choose>
         ORDER BY deadline, uuid
     </select>
     <select id="selectTodoCalendar" resultType="com.pivothub.pojo.vo.business.life.todo.TodoCalendarVo">
         SELECT DATE_FORMAT(deadline, '%Y-%m-%d') AS day, COUNT(*) AS total
-        FROM biz_todo WHERE user_id = #{owner} AND status != 4 AND deadline >= #{start} AND deadline &lt; #{end}
+        FROM biz_todo WHERE user_id = #{userId} AND status != 4 AND deadline >= #{start} AND deadline &lt; #{end}
         GROUP BY DATE_FORMAT(deadline, '%Y-%m-%d') ORDER BY day
     </select>
     <select id="selectTodoById" resultType="com.pivothub.pojo.vo.business.life.todo.TodoVo">
@@ -34,22 +52,75 @@
     </select>
     <select id="selectTodoForUpdate" resultType="com.pivothub.pojo.po.business.life.todo.BizTodo">
         SELECT <include refid="fields"/>, status FROM biz_todo
-        WHERE user_id = #{owner} AND uuid = #{id} AND status = 0 AND (auto_close = 0 OR deadline > NOW()) FOR UPDATE
+        WHERE user_id = #{userId} AND uuid = #{id} AND status = 0 AND (auto_close = 0 OR deadline > NOW()) FOR UPDATE
     </select>
     <insert id="insert">
         INSERT INTO biz_todo (uuid, user_id, title, remark, deadline, auto_close, remind_enabled, remind_time)
         VALUES (#{uuid}, #{userId}, #{title}, #{remark}, #{deadline}, #{autoClose}, #{remindEnabled}, #{remindTime})
     </insert>
+    <insert id="insertRule">
+        INSERT INTO biz_todo_repeat (uuid, user_id, title, remark, repeat_type, repeat_days, start_date,
+                                     end_date, deadline_time, auto_close, remind_enabled, remind_time, status)
+        VALUES (#{uuid}, #{userId}, #{title}, #{remark}, #{repeatType}, #{repeatDays}, #{startDate},
+                #{endDate}, #{deadlineTime}, #{autoClose}, #{remindEnabled}, #{remindTime}, #{status})
+    </insert>
+    <select id="selectRule" resultType="com.pivothub.pojo.po.business.life.todo.BizTodoRepeat">
+        SELECT uuid, user_id AS userId, title, remark, repeat_type AS repeatType, repeat_days AS repeatDays,
+               start_date AS startDate, end_date AS endDate, deadline_time AS deadlineTime, auto_close AS autoClose,
+               remind_enabled AS remindEnabled, remind_time AS remindTime, status
+        FROM biz_todo_repeat WHERE user_id = #{userId} AND uuid = #{repeatUuid}
+    </select>
+    <insert id="insertInstances">
+        INSERT INTO biz_todo (uuid, user_id, title, remark, repeat_uuid,
+                              deadline, auto_close, remind_enabled, remind_time, reminded, status)
+        VALUES
+        <foreach collection="rows" item="row" separator=",">
+            (#{row.uuid}, #{row.userId}, #{row.title}, #{row.remark}, #{row.repeatUuid},
+             #{row.deadline}, #{row.autoClose}, #{row.remindEnabled}, #{row.remindTime}, #{row.reminded}, #{row.status})
+        </foreach>
+    </insert>
+    <update id="updateRule">
+        UPDATE biz_todo_repeat SET title = #{title}, remark = #{remark}, deadline_time = #{deadlineTime},
+            auto_close = #{autoClose}, status = #{status}, remind_enabled = #{remindEnabled}, remind_time = #{remindTime}
+        WHERE user_id = #{userId} AND uuid = #{uuid}
+    </update>
+    <update id="updateInstances">
+        UPDATE biz_todo SET title = #{rule.title}, remark = #{rule.remark}, auto_close = #{rule.autoClose},
+            deadline = TIMESTAMP(DATE(deadline), #{rule.deadlineTime}),
+            remind_enabled = IF(reminded = 1, remind_enabled, #{rule.remindEnabled}),
+            remind_time = CASE WHEN reminded = 1 THEN remind_time
+                               WHEN #{rule.remindEnabled} = 1 THEN TIMESTAMP(DATE(deadline), #{rule.remindTime})
+                               ELSE NULL END
+        WHERE user_id = #{rule.userId} AND repeat_uuid = #{rule.uuid}
+          AND status = 0 AND deadline >= CURRENT_DATE
+    </update>
+    <sql id="unexpiredSeries">
+        WHERE user_id = #{userId} AND repeat_uuid = #{repeatUuid} AND status != 4 AND deadline >= NOW()
+    </sql>
+    <update id="updateUnexpiredStatus">
+        UPDATE biz_todo SET status = #{targetStatus}
+        <include refid="unexpiredSeries"/>
+        AND (#{targetStatus} = 4 OR (#{targetStatus} = 3 AND status = 0) OR (#{targetStatus} = 0 AND status = 3))
+    </update>
+    <update id="disableReminder">
+        UPDATE biz_todo SET remind_enabled = 0, remind_time = NULL
+        WHERE user_id = #{userId} AND uuid = #{id} AND status != 4 AND remind_enabled = 1 AND reminded = 0
+    </update>
+    <update id="disableUnexpiredReminders">
+        UPDATE biz_todo SET remind_enabled = 0, remind_time = NULL
+        <include refid="unexpiredSeries"/>
+        AND remind_enabled = 1 AND reminded = 0
+    </update>
     <update id="update">
         UPDATE biz_todo SET title = #{title}, remark = #{remark}, deadline = #{deadline}, auto_close = #{autoClose},
             remind_enabled = #{remindEnabled}, remind_time = #{remindTime}, reminded = #{reminded}
         WHERE user_id = #{userId} AND uuid = #{uuid} AND status = 0
     </update>
     <update id="updateTodoStatus">
-        UPDATE biz_todo SET status = #{target},
-            completed_time = CASE WHEN #{target} = 1 THEN NOW() WHEN #{target} = 0 THEN NULL ELSE completed_time END
-        WHERE user_id = #{owner} AND uuid = #{id} AND status != 4
-        <if test="target != 4">
+        UPDATE biz_todo SET status = #{targetStatus},
+            completed_time = CASE WHEN #{targetStatus} = 1 THEN NOW() WHEN #{targetStatus} = 0 THEN NULL ELSE completed_time END
+        WHERE user_id = #{userId} AND uuid = #{id} AND status != 4
+        <if test="targetStatus != 4">
             AND status = #{fromStatus} AND (auto_close = 0 OR deadline > NOW())
         </if>
     </update>

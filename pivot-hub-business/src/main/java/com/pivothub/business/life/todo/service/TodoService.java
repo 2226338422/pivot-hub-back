@@ -53,4 +53,7 @@ public interface TodoService {
      * @param target 目标状态
      */
     void change(String id, TodoStatus from, TodoStatus target);
+
+    /** 仅取消当前用户指定待办尚未触发的提醒。 */
+    void cancelReminder(String id);
 }

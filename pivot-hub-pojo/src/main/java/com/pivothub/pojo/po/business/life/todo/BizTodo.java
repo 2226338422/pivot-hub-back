@@ -9,6 +9,9 @@ public class BizTodo {
     /** 待办uuid */
     private String uuid;
 
+    /** 周期规则标识，普通待办为空 */
+    private String repeatUuid;
+
     /** 所属用户uuid */
     private String userId;
 
