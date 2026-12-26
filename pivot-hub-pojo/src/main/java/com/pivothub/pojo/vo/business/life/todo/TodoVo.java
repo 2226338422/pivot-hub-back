@@ -11,6 +11,9 @@ public class TodoVo {
     @Schema(description = "待办唯一标识")
     private String uuid;
 
+    @Schema(description = "周期规则标识，普通待办为空")
+    private String repeatUuid;
+
     @Schema(description = "待办标题")
     private String title;
 

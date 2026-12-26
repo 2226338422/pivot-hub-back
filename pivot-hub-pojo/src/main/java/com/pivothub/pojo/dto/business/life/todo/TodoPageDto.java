@@ -31,6 +31,9 @@ public class TodoPageDto extends PageDto {
     @Schema(description = "是否已逾期，不传则不限")
     private Boolean overdue;
 
+    @Schema(description = "同一周期仅显示未过截止时间的最近一期")
+    private Boolean onlyLatestRepeat = true;
+
     @AssertTrue(message = "截止时间起点必须早于终点")
     @Schema(hidden = true)
     public boolean isDeadlineRangeValid() {

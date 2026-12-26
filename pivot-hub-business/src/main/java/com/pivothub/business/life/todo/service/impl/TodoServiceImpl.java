@@ -5,6 +5,8 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.pivothub.business.life.todo.mapper.TodoMapper;
 import com.pivothub.business.life.todo.service.TodoService;
+import com.pivothub.business.life.todo.service.TodoRepeatService;
+import com.pivothub.commoncore.enums.TodoRepeatType;
 import com.pivothub.common.exception.BusinessException;
 import com.pivothub.common.util.TLUtil;
 import com.pivothub.commoncore.enums.TodoStatus;
@@ -31,6 +33,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class TodoServiceImpl implements TodoService {
     @Autowired
     private TodoMapper todoMapper;
+
+    @Autowired
+    private TodoRepeatService todoRepeatService;
 
     @Override
     public PageVo<TodoVo> page(TodoPageDto query) {
@@ -72,9 +77,18 @@ public class TodoServiceImpl implements TodoService {
         if (editing && (form.getUuid() == null || form.getUuid().isBlank())) {
             throw new BusinessException("缺少待办ID");
         }
+        if (!TodoRepeatType.NONE.getValue().equals(form.getRepeatType())) {
+            if (editing) {
+                throw new BusinessException("请通过编辑周期规则修改重复配置");
+            }
+            return todoRepeatService.create(form);
+        }
         BizTodo old = editing ? todoMapper.selectTodoForUpdate(userId, form.getUuid()) : null;
         if (editing && old == null) {
             throw new BusinessException(409, "待办不存在或已不可编辑");
+        }
+        if (old != null && old.getRepeatUuid() != null) {
+            throw new BusinessException("周期待办不支持单独编辑，请编辑周期规则");
         }
         LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Shanghai"));
         if (!form.getDeadline().isAfter(now) && (old == null || form.getAutoClose()
@@ -112,6 +126,14 @@ public class TodoServiceImpl implements TodoService {
         String userId = TLUtil.get(TLUtil.USER_ID);
         if (todoMapper.updateTodoStatus(userId, id, from == null ? null : from.getValue(), target.getValue()) != 1) {
             throw new BusinessException(409, "待办不存在或状态已变化，请刷新");
+        }
+    }
+
+    @Override
+    public void cancelReminder(String id) {
+        String userId = TLUtil.get(TLUtil.USER_ID);
+        if (todoMapper.disableReminder(userId, id) == 0) {
+            throw new BusinessException(409, "提醒不存在或已经触发");
         }
     }
 }
