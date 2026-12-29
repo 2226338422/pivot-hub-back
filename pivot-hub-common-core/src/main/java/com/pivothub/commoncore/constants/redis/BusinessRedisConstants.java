@@ -38,8 +38,6 @@ public class BusinessRedisConstants {
     /** 待办自动截止定时任务的分布式锁 key。 */
     public static final String TODO_AUTO_CLOSE_LOCK_KEY = KEY_BUSINESS_UNITE_PREFIX + "todo:auto-close:run";
 
-    /** 天气助手城市目录缓存 key。 */
-    public static final String WEATHER_CITY_LIST_KEY = KEY_BUSINESS_UNITE_PREFIX + "weather:cache:cities";
     /** 天气助手市区县完整目录缓存 key。 */
     public static final String WEATHER_DISTRICT_LIST_KEY = KEY_BUSINESS_UNITE_PREFIX + "weather:cache:districts";
     /** 天气实况缓存 key 前缀，后接行政区划编码。 */
