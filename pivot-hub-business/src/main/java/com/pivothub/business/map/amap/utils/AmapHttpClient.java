@@ -45,6 +45,7 @@ public class AmapHttpClient {
         CONVERT("restapi.amap.com", "/v3/coordinate/convert"),
         GPS_CONVERT("restapi.amap.com", "/v3/assistant/coordinate/convert"),
         DISTRICTS("restapi.amap.com", "/v3/config/district"),
+        WEATHER("restapi.amap.com", "/v3/weather/weatherInfo"),
         TIPS("restapi.amap.com", "/v3/assistant/inputtips"),
         POIS("restapi.amap.com", "/v3/place/text"), POI_DETAIL("restapi.amap.com", "/v3/place/detail"),
         DRIVING("restapi.amap.com", "/v5/direction/driving"),

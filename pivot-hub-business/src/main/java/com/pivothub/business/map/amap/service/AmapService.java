@@ -1,5 +1,7 @@
 package com.pivothub.business.map.amap.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
 import com.pivothub.pojo.vo.SelectOptionVo;
 import com.pivothub.pojo.dto.business.map.amap.AmapCoordinateDto;
 import com.pivothub.pojo.dto.business.map.amap.AmapPoiIdDto;
@@ -38,6 +40,24 @@ public interface AmapService {
      * @return 服务可提供的城市及县级市选项列表
      */
     List<MapCityOptionVo> cities(String operatorId);
+
+    /**
+     * 查询城市及其区县目录，供天气助手选择关注地区。
+     *
+     * @param operatorId 登录用户标识，用于高德请求限流
+     * @return 按行政区划编码去重的市、区、县选项
+     */
+    List<MapCityOptionVo> districts(String operatorId);
+
+    /**
+     * 查询高德天气数据。
+     *
+     * @param adcode 六位行政区划编码
+     * @param forecast 为 true 时查询逐日预报，为 false 时查询实况
+     * @param operatorId 用于请求限流的用户或定时任务标识
+     * @return 通过高德响应状态校验的天气数据
+     */
+    JsonNode weather(String adcode, boolean forecast, String operatorId);
 
     /** 查询高德省级行政区编码和名称。 */
     List<SelectOptionVo> provinceOptions(String operatorId);

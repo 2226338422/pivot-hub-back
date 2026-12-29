@@ -73,7 +73,21 @@ public class AmapServiceImpl implements AmapService {
         return result;
     }
 
+    @Override
+    public JsonNode weather(String adcode, boolean forecast, String operatorId) {
+        return get(Endpoint.WEATHER, Map.of("city", adcode, "extensions", forecast ? "all" : "base"), operatorId);
+    }
+
     @Override public List<MapCityOptionVo> cities(String operatorId) {
+        return loadCityOptions(operatorId, false);
+    }
+
+    @Override
+    public List<MapCityOptionVo> districts(String operatorId) {
+        return loadCityOptions(operatorId, true);
+    }
+
+    private List<MapCityOptionVo> loadCityOptions(String operatorId, boolean includeDistricts) {
         JsonNode root = get(Endpoint.DISTRICTS,
                 Map.of("keywords", "中国", "subdistrict", "3", "extensions", "base"), operatorId);
         try {
@@ -93,7 +107,7 @@ public class AmapServiceImpl implements AmapService {
                         addCityOption(result, name, name, adcode, null, "province");
                     }
                     for (JsonNode child : array(province.path("districts"))) {
-                        collectCities(child, name, null, 2, result);
+                        collectCities(child, name, null, 2, includeDistricts, result);
                     }
                 }
             }
@@ -106,7 +120,7 @@ public class AmapServiceImpl implements AmapService {
     }
 
     private void collectCities(JsonNode node, String province, String parentCity, int remainingDepth,
-                               Map<String, MapCityOptionVo> result) {
+                               boolean includeDistricts, Map<String, MapCityOptionVo> result) {
         if (!node.isObject()) throw unavailable();
         String level = node.path("level").asText();
         if (!"city".equals(level) && !"district".equals(level)) return;
@@ -116,14 +130,14 @@ public class AmapServiceImpl implements AmapService {
         if (name != null && adcode != null) {
             boolean city = "city".equals(level) && (name.endsWith("市") || name.endsWith("自治州")
                     || name.endsWith("盟") || name.endsWith("地区"));
-            if (city || ("district".equals(level) && name.endsWith("市"))) {
+            if (city || ("district".equals(level) && (includeDistricts || name.endsWith("市")))) {
                 addCityOption(result, province, name, adcode, parentCity, level);
                 if (city) childParent = name;
             }
         }
         if (remainingDepth <= 1) return;
         for (JsonNode child : array(node.path("districts"))) {
-            collectCities(child, province, childParent, remainingDepth - 1, result);
+            collectCities(child, province, childParent, remainingDepth - 1, includeDistricts, result);
         }
     }
 
