@@ -6,6 +6,8 @@ import java.util.Arrays;
 public enum NotifyMessageType implements ValueEnum<String> {
     ANNOUNCEMENT("public_push", "公告推送"),
     TODO_REMINDER("todo_reminder", "待办提醒"),
+    WEATHER_DAILY("weather_daily", "每日天气预报"),
+    WEATHER_ALERT("weather_alert", "异常天气提醒"),
     TYPHOON("typhoon_forecast", "台风预测");
 
     private final String value;

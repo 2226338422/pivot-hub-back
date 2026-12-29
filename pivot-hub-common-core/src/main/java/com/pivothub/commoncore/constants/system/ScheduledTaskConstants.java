@@ -8,4 +8,6 @@ public final class ScheduledTaskConstants {
     public static final String TODO_REMINDER_TASK_CODE = "todo_reminder";
     public static final String TODO_AUTO_CLOSE_TASK_CODE = "todo_auto_close";
     public static final String TYPHOON_FORECAST_TASK_CODE = "typhoon_forecast";
+    public static final String WEATHER_DAILY_TASK_CODE = "weather_daily";
+    public static final String WEATHER_ALERT_TASK_CODE = "weather_alert";
 }
