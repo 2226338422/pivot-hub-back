@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pivothub.business.life.weather.mapper.WeatherCityMapper">
+    <sql id="fields">
+        uuid, user_id AS userId, province, city_name AS cityName, adcode, sort
+    </sql>
+
+    <select id="findByUser" resultType="com.pivothub.pojo.po.business.life.weather.BizWeatherCity">
+        SELECT <include refid="fields"/>
+        FROM biz_weather_city
+        WHERE user_id = #{userId}
+        ORDER BY sort, create_time, uuid
+    </select>
+
+    <select id="findAll" resultType="com.pivothub.pojo.po.business.life.weather.BizWeatherCity">
+        SELECT <include refid="fields"/>
+        FROM biz_weather_city
+        ORDER BY adcode
+    </select>
+
+    <select id="existsByUserAndAdcode" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM biz_weather_city WHERE user_id = #{userId} AND adcode = #{adcode}
+        )
+    </select>
+
+    <insert id="insert">
+        INSERT INTO biz_weather_city (uuid, user_id, province, city_name, adcode)
+        VALUES (#{uuid}, #{userId}, #{province}, #{cityName}, #{adcode})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM biz_weather_city
+        WHERE user_id = #{userId} AND uuid = #{uuid}
+    </delete>
+</mapper>
