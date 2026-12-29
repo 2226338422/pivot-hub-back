@@ -17,7 +17,7 @@ FROM (
     UNION ALL
     SELECT 'life_ledger', '记账', '/life/ledger', 'el-icon-wallet', 1
     UNION ALL
-    SELECT 'life_weather', '天气订阅', '/life/weather', 'el-icon-sunny', 2
+    SELECT 'life_weather', '天气助手', '/life/weather', 'el-icon-sunny', 2
 ) seed
 INNER JOIN sys_menu parent ON parent.code = 'life'
                           AND parent.parent_id = '0'

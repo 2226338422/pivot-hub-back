@@ -37,4 +37,17 @@ public class BusinessRedisConstants {
     public static final String TODO_REMINDER_LOCK_KEY = KEY_BUSINESS_UNITE_PREFIX + "todo:reminder:run";
     /** 待办自动截止定时任务的分布式锁 key。 */
     public static final String TODO_AUTO_CLOSE_LOCK_KEY = KEY_BUSINESS_UNITE_PREFIX + "todo:auto-close:run";
+
+    /** 天气助手市区县完整目录缓存 key。 */
+    public static final String WEATHER_DISTRICT_LIST_KEY = KEY_BUSINESS_UNITE_PREFIX + "weather:cache:districts";
+    /** 天气实况缓存 key 前缀，后接行政区划编码。 */
+    public static final String WEATHER_LIVE_KEY_PREFIX = KEY_BUSINESS_UNITE_PREFIX + "weather:cache:live:";
+    /** 天气预报缓存 key 前缀，后接行政区划编码。 */
+    public static final String WEATHER_FORECAST_KEY_PREFIX = KEY_BUSINESS_UNITE_PREFIX + "weather:cache:forecast:";
+    /** 每日天气预报定时任务的分布式锁 key。 */
+    public static final String WEATHER_DAILY_LOCK_KEY = KEY_BUSINESS_UNITE_PREFIX + "weather:reminder:weather_daily:run";
+    /** 异常天气提醒定时任务的分布式锁 key。 */
+    public static final String WEATHER_ALERT_LOCK_KEY = KEY_BUSINESS_UNITE_PREFIX + "weather:reminder:weather_alert:run";
+    /** 天气提醒消息去重标记 key 前缀，后接消息事件 ID。 */
+    public static final String WEATHER_REMINDER_DEDUP_KEY_PREFIX = KEY_BUSINESS_UNITE_PREFIX + "weather:reminder:";
 }
