@@ -11,6 +11,7 @@ public class SystemRedisConstants {
     public static final String MAIL_CODE_KEY_PREFIX = KEY_SYSTEM_UNITE_PREFIX + "mail:code:";
     /** 邮箱验证码发送限流 key 前缀，后接 email。 */
     public static final String MAIL_CODE_RATE_LIMIT_KEY_PREFIX = KEY_SYSTEM_UNITE_PREFIX + "mail:rate:";
+    public static final String QUICK_LOGIN_ATTEMPTS = KEY_SYSTEM_UNITE_PREFIX + "auth:quick-login:attempts";
     public static final Long MAIL_CODE_TTL = 5L;
     /** 邮件模板缓存 key 前缀，后接模板编码。 */
     public static final String MAIL_TEMPLATE_KEY_PREFIX = KEY_SYSTEM_UNITE_PREFIX + "mail:template:";

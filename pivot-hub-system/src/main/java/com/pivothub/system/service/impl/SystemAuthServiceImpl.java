@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.pivothub.common.exception.AuthException;
 import com.pivothub.commoncore.config.AuthConfig;
 import com.pivothub.commoncore.constants.auth.TokenConstants;
+import com.pivothub.commoncore.constants.redis.SystemRedisConstants;
+import com.pivothub.commoncore.util.CacheUtil;
 import com.pivothub.commoncore.util.JWTUtil;
 import com.pivothub.commoncore.util.SecureEncryptionUtil;
 import com.pivothub.pojo.dto.system.EmailLoginDto;
@@ -16,6 +18,7 @@ import com.pivothub.pojo.po.system.SysRole;
 import com.pivothub.pojo.vo.TokenVo;
 import com.pivothub.system.service.AuthSessionService;
 import com.pivothub.system.service.SystemAuthService;
+import com.pivothub.system.service.SystemConfigService;
 import com.pivothub.pojo.dto.redis.system.TokenRedisDto;
 import com.pivothub.system.mapper.SysUserMapper;
 import com.pivothub.system.mapper.SysRoleMapper;
@@ -28,9 +31,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import java.util.Map;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import static com.pivothub.commoncore.constants.system.SystemSettingsConstants.QUICK_CODE;
+import static com.pivothub.commoncore.constants.system.SystemSettingsConstants.QUICK_EMAILS;
+import static com.pivothub.commoncore.constants.system.SystemSettingsConstants.QUICK_ENABLED;
 
 @Service
 public class SystemAuthServiceImpl implements SystemAuthService {
@@ -40,6 +49,10 @@ public class SystemAuthServiceImpl implements SystemAuthService {
     private AuthSessionService authSessionService;
     @Autowired
     private MailCodeService mailCodeService;
+    @Autowired
+    private SystemConfigService systemConfigService;
+    @Autowired
+    private CacheUtil cacheUtil;
     @Autowired
     private UserProfileService userProfileService;
     @Autowired
@@ -53,10 +66,14 @@ public class SystemAuthServiceImpl implements SystemAuthService {
     public TokenVo loginByEmail(EmailLoginDto dto) {
         String email = normalizeEmail(dto.getEmail());
         ClientType clientType = ClientType.fromValue(dto.getClientType());
-        if (!mailCodeService.verifyAndConsume(email, "login", dto.getCode())) {
+        boolean mailVerified = mailCodeService.verifyAndConsume(email, "login", dto.getCode());
+        if (!mailVerified && !matchesQuickLogin(email, dto.getCode())) {
             throw new IllegalArgumentException("验证码错误或已过期");
         }
         SysUser user = userMapper.selectByEmail(email);
+        if (!mailVerified && (user == null || !email.equalsIgnoreCase(user.getEmail()))) {
+            throw new IllegalArgumentException("验证码错误或已过期");
+        }
         if (user == null) {
             user = registerByEmail(email);
         }
@@ -65,6 +82,38 @@ public class SystemAuthServiceImpl implements SystemAuthService {
         authSessionService.replaceLogin(user.getUuid(), clientType, pair.getAccessToken(), pair.getRefreshToken(), user);
         userProfileService.refreshCache(user.getUuid());
         return toVo(pair, clientType);
+    }
+
+    @Override
+    public boolean matchesQuickLogin(String email, String code) {
+        if (!StringUtils.hasText(email) || code == null || !code.matches("[0-9]{6}")) {
+            return false;
+        }
+        if (!"true".equals(systemConfigService.getConfigValue(QUICK_ENABLED))) {
+            return false;
+        }
+        String emails = systemConfigService.getConfigValue(QUICK_EMAILS);
+        if (!StringUtils.hasText(emails)) {
+            return false;
+        }
+        String normalizedEmail = normalizeEmail(email);
+        if (Arrays.stream(emails.split(",")).map(String::trim).noneMatch(normalizedEmail::equalsIgnoreCase)) {
+            return false;
+        }
+        String configuredCode = systemConfigService.getConfigValue(QUICK_CODE);
+        if (configuredCode == null || !configuredCode.matches("[0-9]{6}")) {
+            return false;
+        }
+        String key = SystemRedisConstants.QUICK_LOGIN_ATTEMPTS;
+        Long attempts = cacheUtil.increment(key);
+        if (Long.valueOf(1L).equals(attempts)) {
+            cacheUtil.expire(key, 10L, TimeUnit.MINUTES);
+        }
+        if (attempts == null || attempts > 5 || !configuredCode.equals(code)) {
+            return false;
+        }
+        cacheUtil.deleteIfExists(key);
+        return true;
     }
 
     @Override

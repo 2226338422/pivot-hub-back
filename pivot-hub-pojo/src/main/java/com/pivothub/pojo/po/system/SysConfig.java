@@ -26,7 +26,7 @@ public class SysConfig extends BasePo {
     /** 配置名称 */
     private String configName;
 
-    /** 表单类型 1-文本 2-开关 3-整数 4-小数 5-单选 6-多选 */
+    /** 表单类型 1-文本 2-开关 3-整数 4-小数 5-单选 6-多选 7-日期时间 8-自定义多选 */
     private Integer configType;
 
     /** 状态 0-禁用 1-正常 */
