@@ -6,6 +6,8 @@ import com.pivothub.pojo.dto.system.TokenDto;
 import com.pivothub.pojo.vo.TokenVo;
 
 public interface SystemAuthService {
+    boolean matchesQuickLogin(String email, String code);
+
     TokenVo loginByEmail(EmailLoginDto dto);
 
     TokenVo refresh(TokenDto dto);

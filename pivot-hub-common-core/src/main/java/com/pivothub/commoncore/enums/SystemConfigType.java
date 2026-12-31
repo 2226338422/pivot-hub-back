@@ -8,7 +8,8 @@ public enum SystemConfigType implements ValueEnum<Integer> {
     DECIMAL(4, "小数"),
     SINGLE_SELECT(5, "单选"),
     MULTI_SELECT(6, "多选"),
-    DATETIME(7, "日期时间");
+    DATETIME(7, "日期时间"),
+    CUSTOM_MULTI_SELECT(8, "自定义多选");
 
     private final Integer value;
     private final String name;

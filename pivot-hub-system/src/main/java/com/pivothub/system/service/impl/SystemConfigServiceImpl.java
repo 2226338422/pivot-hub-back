@@ -17,6 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -82,6 +83,10 @@ public class SystemConfigServiceImpl implements SystemConfigService {
         }
         try {
             return switch (type) {
+                case CUSTOM_MULTI_SELECT -> Arrays.stream(value.split("(?U)[,，\\s]+"))
+                        .filter(tag -> !tag.isEmpty())
+                        .distinct()
+                        .collect(Collectors.joining(","));
                 case SWITCH -> {
                     if (!"true".equals(trimmed) && !"false".equals(trimmed)) {
                         throw new SystemException(400, "开关配置值须为 true 或 false");
