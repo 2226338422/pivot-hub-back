@@ -6,11 +6,29 @@
         <result column="config_key" property="configKey"/>
         <result column="config_name" property="configName"/>
         <result column="config_type" property="configType"/>
+        <result column="sort" property="sort"/>
         <result column="config_value" property="configValue"/>
         <result column="remark" property="remark"/>
+        <collection property="options" ofType="com.pivothub.pojo.vo.system.SystemConfigOptionVo"
+                    notNullColumn="option_value">
+            <id column="option_value" property="value"/>
+            <result column="option_name" property="label"/>
+        </collection>
     </resultMap>
-    <sql id="activeConfig">
-        config_key = #{configKey} AND status = 1
+    <resultMap id="ConfigGroupMap" type="com.pivothub.pojo.vo.system.SystemConfigGroupVo">
+        <id column="group_uuid" property="groupUuid"/>
+        <result column="group_name" property="groupName"/>
+        <result column="group_sort" property="groupSort"/>
+        <collection property="configs" resultMap="ConfigValueMap"/>
+    </resultMap>
+    <sql id="configColumns">
+        sys_config.uuid, config_key, config_name, config_type, config_value, remark,
+        sys_config.sort, opt.option_value, opt.option_name
+    </sql>
+    <sql id="configWithActiveOptions">
+        FROM sys_config
+        LEFT JOIN sys_config_option opt
+          ON opt.config_id = sys_config.uuid AND opt.status = 1 AND sys_config.config_type IN (5, 6)
     </sql>
     <sql id="configAccess">
         EXISTS (
@@ -24,11 +42,15 @@
                     AND EXISTS (SELECT 1 FROM sys_role r WHERE r.uuid = u.role_id AND r.status = 1)))
         )
     </sql>
-    <select id="selectAuthorizedConfigs" resultMap="ConfigValueMap">
-        SELECT uuid, config_key, config_name, config_type, config_value, remark
-        FROM sys_config
-        WHERE status = 1 AND <include refid="configAccess"/>
-        ORDER BY config_key
+    <select id="selectAuthorizedConfigGroups" resultMap="ConfigGroupMap">
+        SELECT <include refid="configColumns"/>,
+               COALESCE(NULLIF(sys_config.group_uuid, ''), 'ungrouped') AS group_uuid,
+               COALESCE(NULLIF(sys_config.group_name, ''), '其他设置') AS group_name,
+               sys_config.group_sort
+        <include refid="configWithActiveOptions"/>
+        WHERE sys_config.status = 1 AND <include refid="configAccess"/>
+        ORDER BY NULLIF(sys_config.group_uuid, '') IS NULL, sys_config.group_sort, sys_config.group_uuid,
+                 sys_config.sort, config_key, opt.sort, opt.uuid
     </select>
     <update id="batchUpdateAuthorizedConfigs">
         UPDATE sys_config
@@ -51,7 +73,10 @@
             </foreach>
           )
     </update>
-    <select id="selectActiveConfigValue" resultType="string">
-        SELECT config_value FROM sys_config WHERE <include refid="activeConfig"/>
+    <select id="selectActiveConfig" resultMap="ConfigValueMap">
+        SELECT <include refid="configColumns"/>
+        <include refid="configWithActiveOptions"/>
+        WHERE sys_config.config_key = #{configKey} AND sys_config.status = 1
+        ORDER BY opt.sort, opt.uuid
     </select>
 </mapper>

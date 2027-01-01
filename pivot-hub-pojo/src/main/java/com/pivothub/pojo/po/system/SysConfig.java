@@ -29,6 +29,18 @@ public class SysConfig extends BasePo {
     /** 表单类型 1-文本 2-开关 3-整数 4-小数 5-单选 6-多选 7-日期时间 8-自定义多选 */
     private Integer configType;
 
+    /** 同组配置共用的分组标识，未分组时为空。 */
+    private String groupUuid;
+
+    /** 配置分组名称。 */
+    private String groupName;
+
+    /** 分组显示顺序，升序，同组配置共用相同值。 */
+    private Integer groupSort;
+
+    /** 组内配置项显示顺序，升序。 */
+    private Integer sort;
+
     /** 状态 0-禁用 1-正常 */
     private Integer status;
 
