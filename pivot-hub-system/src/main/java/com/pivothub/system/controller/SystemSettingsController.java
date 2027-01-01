@@ -2,7 +2,7 @@ package com.pivothub.system.controller;
 
 import com.pivothub.common.result.Result;
 import com.pivothub.pojo.dto.system.SystemConfigSaveDto;
-import com.pivothub.pojo.vo.system.SystemConfigVo;
+import com.pivothub.pojo.vo.system.SystemConfigGroupVo;
 import com.pivothub.system.annotation.MenuPermission;
 import com.pivothub.system.service.SystemConfigService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,18 +23,18 @@ import static com.pivothub.commoncore.constants.system.SystemSettingsConstants.S
 @MenuPermission(SETTINGS_MENU_CODE)
 public class SystemSettingsController {
     @Autowired
-    private SystemConfigService configService;
+    private SystemConfigService systemConfigService;
 
     @Operation(summary = "查询当前用户有权查看的系统设置")
     @GetMapping
-    public Result<List<SystemConfigVo>> list() {
-        return Result.success(configService.listAuthorizedConfigs());
+    public Result<List<SystemConfigGroupVo>> list() {
+        return Result.success(systemConfigService.listAuthorizedConfigs());
     }
 
     @Operation(summary = "批量保存系统设置")
     @PutMapping
     public Result<Object> save(@Valid @RequestBody SystemConfigSaveDto dto) {
-        configService.saveConfigs(dto.getItems());
+        systemConfigService.saveConfigs(dto.getItems());
         return Result.success();
     }
 }

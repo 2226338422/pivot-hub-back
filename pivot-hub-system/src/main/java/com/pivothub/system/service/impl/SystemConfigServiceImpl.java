@@ -4,12 +4,16 @@ import com.pivothub.common.exception.SystemException;
 import com.pivothub.common.util.TLUtil;
 import com.pivothub.commoncore.enums.SystemConfigType;
 import com.pivothub.pojo.dto.system.SystemConfigItemDto;
+import com.pivothub.pojo.vo.system.SystemConfigGroupVo;
+import com.pivothub.pojo.vo.system.SystemConfigOptionVo;
 import com.pivothub.pojo.vo.system.SystemConfigVo;
 import com.pivothub.system.mapper.SysConfigMapper;
 import com.pivothub.system.service.SystemConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -21,6 +25,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -30,18 +35,25 @@ public class SystemConfigServiceImpl implements SystemConfigService {
             .ofPattern("uuuu-MM-dd HH:mm:ss").withResolverStyle(ResolverStyle.STRICT);
 
     @Autowired
-    private SysConfigMapper configMapper;
+    private SysConfigMapper sysConfigMapper;
 
     @Override
-    public List<SystemConfigVo> listAuthorizedConfigs() {
-        return configMapper.selectAuthorizedConfigs(TLUtil.get(TLUtil.USER_ID));
+    public List<SystemConfigGroupVo> listAuthorizedConfigs() {
+        List<SystemConfigGroupVo> groups = sysConfigMapper.selectAuthorizedConfigGroups(TLUtil.get(TLUtil.USER_ID));
+        for (SystemConfigGroupVo group : groups) {
+            for (SystemConfigVo config : group.getConfigs()) {
+                config.setConfigValue(effectiveConfigValue(config));
+            }
+        }
+        return groups;
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void saveConfigs(List<SystemConfigItemDto> items) {
         String userId = TLUtil.get(TLUtil.USER_ID);
-        Map<String, SystemConfigVo> configs = configMapper.selectAuthorizedConfigs(userId).stream()
+        Map<String, SystemConfigVo> configs = sysConfigMapper.selectAuthorizedConfigGroups(userId).stream()
+                .flatMap(group -> group.getConfigs().stream())
                 .collect(Collectors.toMap(SystemConfigVo::getConfigKey, Function.identity()));
         Map<String, SystemConfigVo> updates = new LinkedHashMap<>();
         for (SystemConfigItemDto item : items) {
@@ -55,20 +67,36 @@ public class SystemConfigServiceImpl implements SystemConfigService {
             if (type == null) {
                 throw new SystemException(403, "无权修改系统配置：" + key);
             }
-            config.setConfigValue(normalizeConfigValue(type, value));
+            if (type == SystemConfigType.SINGLE_SELECT || type == SystemConfigType.MULTI_SELECT) {
+                if (CollectionUtils.isEmpty(config.getOptions())) {
+                    throw new SystemException(400, "该配置暂无可用选项");
+                }
+                Set<String> allowed = config.getOptions().stream()
+                        .map(SystemConfigOptionVo::getValue).collect(Collectors.toSet());
+                if (type == SystemConfigType.SINGLE_SELECT && !allowed.contains(value)) {
+                    throw new SystemException(400, "请选择有效的配置选项");
+                }
+                if (type == SystemConfigType.MULTI_SELECT && !value.isEmpty()) {
+                    List<String> selected = Arrays.stream(value.split(",", -1)).distinct().toList();
+                    if (!allowed.containsAll(selected)) {
+                        throw new SystemException(400, "多选配置包含无效或已禁用的选项");
+                    }
+                    value = String.join(",", selected);
+                }
+                config.setConfigValue(value);
+            } else {
+                config.setConfigValue(normalizeConfigValue(type, value));
+            }
             updates.put(key, config);
         }
         List<SystemConfigVo> updateList = new ArrayList<>(updates.values());
         if (!updateList.isEmpty()
-                && configMapper.batchUpdateAuthorizedConfigs(updateList, userId) != updateList.size()) {
+                && sysConfigMapper.batchUpdateAuthorizedConfigs(updateList, userId) != updateList.size()) {
             throw new SystemException(403, "无权修改部分系统配置");
         }
     }
 
     private String normalizeConfigValue(SystemConfigType type, String value) {
-        if (type == SystemConfigType.SINGLE_SELECT || type == SystemConfigType.MULTI_SELECT) {
-            throw new SystemException(400, "该配置暂无可用选项");
-        }
         String trimmed = value.trim();
         if (type == SystemConfigType.DATETIME) {
             if (trimmed.isEmpty()) {
@@ -104,6 +132,28 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
     @Override
     public String getConfigValue(String key) {
-        return configMapper.selectActiveConfigValue(key);
+        SystemConfigVo config = sysConfigMapper.selectActiveConfig(key);
+        return config == null ? null : effectiveConfigValue(config);
+    }
+
+    private String effectiveConfigValue(SystemConfigVo config) {
+        String value = config.getConfigValue();
+        SystemConfigType type = SystemConfigType.findByValue(config.getConfigType());
+        if (type != SystemConfigType.SINGLE_SELECT && type != SystemConfigType.MULTI_SELECT) {
+            return value;
+        }
+        if (!StringUtils.hasText(value) || CollectionUtils.isEmpty(config.getOptions())) {
+            return null;
+        }
+        Set<String> allowed = config.getOptions().stream()
+                .map(SystemConfigOptionVo::getValue).collect(Collectors.toSet());
+        if (type == SystemConfigType.SINGLE_SELECT) {
+            return allowed.contains(value) ? value : null;
+        }
+        String selected = Arrays.stream(value.split(","))
+                .filter(allowed::contains)
+                .distinct()
+                .collect(Collectors.joining(","));
+        return selected.isEmpty() ? null : selected;
     }
 }
